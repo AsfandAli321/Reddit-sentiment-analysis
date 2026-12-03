@@ -5,10 +5,6 @@ import time
 # st.write(''' <h1>dasd</h1> ''', unsafe_allow_html=True)
 _reddit_mood_stream = ''' # :blue[Mood of SWE across different subreddits in Pakistan.] '''
 
-def stream_data():
-    for word in _reddit_mood_stream.split(" "):
-        yield word + " "
-        time.sleep(0.09)
 
 
 def custom_write_stream(stream):
@@ -16,14 +12,15 @@ def custom_write_stream(stream):
     container = st.empty()
     for chunk in stream:
         result += chunk
-        container.write(result, unsafe_allow_html=True)
+        container.write(result + "|", unsafe_allow_html=True)
+    #the cursor was appearing below the text as well so adding this line at the end removed it.
+    container.write(result,unsafe_allow_html=True)
 
 def get_stream():
-    for chunk in ''' <h1 style="color : #fc3d03; font-size : 80px;"> Mood of SWE across different subreddits in pakistan. </h1> ''':
-        time.sleep(0.03)
+    for chunk in ''' <h1 style="color : #fc3d03; font-size : 120px;"> Mood of SWE across different subreddits in Pakistan. </h1> ''':
         yield chunk
+        time.sleep(0.03)
 
 
-st.write_stream(stream_data, cursor='|')
-
+st.set_page_config(layout="wide")
 custom_write_stream(stream=get_stream())
