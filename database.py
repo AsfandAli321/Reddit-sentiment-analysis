@@ -73,7 +73,32 @@ def save_sentiment_results(posts):
             )
         """, posts)
 
+
+
 def load_posts(subreddits):
+    if not subreddits:
+        with closing(get_connection()) as conn:
+            return pd.read_sql_query("SELECT * FROM posts WHERE 0", conn)
+
+    placeholders = ", ".join("?" for _ in subreddits)
+
+    query = f"""
+        SELECT *
+        FROM posts
+        WHERE subreddit IN ({placeholders})
+        ORDER BY published_at DESC
+    """
+
+    with closing(get_connection()) as conn:
+        return pd.read_sql_query(
+            query,
+            conn,
+            params=list(subreddits)
+        )
+
+
+def load_unique_posts(subreddits):
+    #load_posts() was returning duplicate posts that are stored with different keywords, so using this instead.
     if not subreddits:
         with closing(get_connection()) as conn:
             return pd.read_sql_query("SELECT * FROM posts WHERE 0", conn)
