@@ -7,7 +7,7 @@ def main():
     # posts = fetch_posts()
 
     # Load posts already collected and saved in SQLite.
-    subreddits = ['r/developersPak']
+    subreddits = ['r/developersPak','r/PakistaniDevs']
     posts = load_posts(subreddits)
     if posts.empty:
         print("No posts found. Run fetch_posts.py first.")
@@ -23,12 +23,12 @@ def main():
         # Display the first 10 predictions.
         for result in results[:50]:
             print(
-                f"{result['sentiment']} "
+                f"{result['sentiment_label']} "
                 f"({result['confidence']}) | "
                 f"{result['title']} | "
                 f"{result['keyword']}" 
             )
-
+        save_sentiment_results(results)
     # 3. Save the collected posts to SQLite.
     # save_posts(posts)
 

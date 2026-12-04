@@ -1,5 +1,6 @@
 import numpy as np
 from transformers import pipeline
+import datetime
 
 MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 
@@ -43,8 +44,10 @@ class SentimentAnalyzer:
                 "keyword": post["keyword"],
                 "subreddit": post["subreddit"],
                 "title": post["title"],
-                "sentiment": prediction["label"],
+                "sentiment_label": prediction["label"],
                 "confidence": np.round( float(prediction["score"]), 4 ),
+                "model_name" : MODEL_NAME,
+                "analyzed_at" : datetime.datetime.today()
             })
 
         return results

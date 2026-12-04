@@ -17,7 +17,7 @@ def custom_write_stream(stream):
     container.write(result,unsafe_allow_html=True)
 
 def get_stream():
-    for chunk in ''' <h1 style="color : #fc3d03; font-size : 120px;"> Mood of SWE across different subreddits in Pakistan. </h1> ''':
+    for chunk in ''' <h1 style="color : #fc3d03; font-size : 120px;"> Mood of Developers across different subreddits in Pakistan. </h1> ''':
         yield chunk
         time.sleep(0.03)
 

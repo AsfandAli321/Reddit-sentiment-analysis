@@ -29,13 +29,14 @@ def initialize_database():
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS sentiment_results (
-                post_id TEXT PRIMARY KEY,
+                post_id TEXT NOT NULL,
                 keyword TEXT NOT NULL,
                 subreddit TEXT NOT NULL,
                 sentiment_label TEXT NOT NULL,
                 confidence REAL NOT NULL,
                 model_name TEXT NOT NULL,
                 analyzed_at TEXT NOT NULL
+                PRIMARY KEY (post_id, keyword)
             )
         """)
 
@@ -63,7 +64,7 @@ def save_sentiment_results(posts):
         return
     with closing(get_connection()) as conn, conn:
         conn.executemany("""
-            INSERT INTO sentiment_results (
+            INSERT OR IGNORE INTO sentiment_results (
                 post_id, keyword, subreddit, sentiment_label,
                 confidence, model_name, analyzed_at
             )
@@ -96,25 +97,3 @@ def load_posts(subreddits):
             params=list(subreddits)
         )
 
-
-def load_unique_posts(subreddits):
-    #load_posts() was returning duplicate posts that are stored with different keywords, so using this instead.
-    if not subreddits:
-        with closing(get_connection()) as conn:
-            return pd.read_sql_query("SELECT * FROM posts WHERE 0", conn)
-
-    placeholders = ", ".join("?" for _ in subreddits)
-
-    query = f"""
-        SELECT *
-        FROM posts
-        WHERE subreddit IN ({placeholders})
-        ORDER BY published_at DESC
-    """
-
-    with closing(get_connection()) as conn:
-        return pd.read_sql_query(
-            query,
-            conn,
-            params=list(subreddits)
-        )
