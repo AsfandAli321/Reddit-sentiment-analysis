@@ -100,10 +100,10 @@ def load_posts(subreddits):
 
 
 
-def load_sentiment_results(subreddit):
+def load_sentiment_results(subreddits):
     with closing(get_connection()) as conn:
         return pd.read_sql_query(
             "SELECT * FROM sentiment_results WHERE subreddit = ?",
             conn,
-            params=[subreddit],
+            params=subreddits,
         )

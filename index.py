@@ -1,5 +1,7 @@
 import streamlit as st
 import time
+import plotly.express as px
+from database import * 
 
 # st.markdown('''# :red[Hello world]''')
 # st.write(''' <h1>dasd</h1> ''', unsafe_allow_html=True)
@@ -21,6 +23,45 @@ def get_stream():
         yield chunk
         time.sleep(0.03)
 
-
+#start
 st.set_page_config(layout="wide")
 custom_write_stream(stream=get_stream())
+
+
+st.title("Tech Sentiment by Keyword")
+
+subreddits = ['r/developersPak']
+
+as_percent = st.sidebar.checkbox("Show as percentage", value=False)
+
+df = load_sentiment_results(subreddits)
+
+#keep this?
+as_percent = st.sidebar.checkbox("Show as percentage", value=False)
+
+counts = (
+    df.groupby(["keyword", "sentiment_label"])
+      .size()
+      .reset_index(name="posts")
+)
+
+fig = px.bar(
+    counts,
+    x="keyword",
+    y="posts",
+    color="sentiment_label",
+    barmode="stack" if as_percent else "group",
+    barnorm="percent" if as_percent else None,
+    category_orders={"sentiment_label": ["negative", "neutral", "positive"]},
+    color_discrete_map={
+        "negative": "#e74c3c",
+        "neutral": "#95a5a6",
+        "positive": "#2ecc71",
+    },
+    labels={"posts": "% of posts" if as_percent else "Number of posts",
+            "keyword": "Keyword",
+            "sentiment_label": "Sentiment"},
+    title=f"Sentiment by keyword in r/{subreddits}",
+)
+
+st.plotly_chart(fig, use_container_width=True)
