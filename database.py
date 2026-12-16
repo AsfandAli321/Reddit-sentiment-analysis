@@ -54,8 +54,7 @@ def save_posts(posts):
                 :post_id, :keyword, :subreddit, :title, :body,
                 :url, :published_at, :fetched_at
             )
-            ON CONFLICT(post_id, keyword) DO UPDATE SET
-                fetched_at = excluded.fetched_at
+            ON CONFLICT(post_id, keyword) DO NOTHING
         """, posts)
 
 
@@ -101,9 +100,10 @@ def load_posts(subreddits):
 
 
 def load_sentiment_results(subreddits):
+    placeholders = ", ".join("?" for _ in subreddits)
     with closing(get_connection()) as conn:
         return pd.read_sql_query(
-            "SELECT * FROM sentiment_results WHERE subreddit = ?",
+            f"SELECT * FROM sentiment_results WHERE subreddit IN ({placeholders})",
             conn,
             params=subreddits,
         )

@@ -28,9 +28,9 @@ st.set_page_config(layout="wide")
 custom_write_stream(stream=get_stream())
 
 
-st.title("Tech Sentiment by Keyword")
+st.title("Sentiment in Pakistani subreddits")
 
-subreddits = ['r/developersPak']
+subreddits = ['r/developersPak', 'r/PakistaniDevs']
 
 # as_percent = st.sidebar.checkbox("Show as percentage", value=False)
 
@@ -44,6 +44,7 @@ counts = (
       .size()
       .reset_index(name="posts")
 )
+print(counts)
 
 fig = px.bar(
     counts,
@@ -65,4 +66,4 @@ fig = px.bar(
 )
 fig.update_layout(barnorm="percent")
 
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
