@@ -32,12 +32,12 @@ st.title("Tech Sentiment by Keyword")
 
 subreddits = ['r/developersPak']
 
-as_percent = st.sidebar.checkbox("Show as percentage", value=False)
+# as_percent = st.sidebar.checkbox("Show as percentage", value=False)
 
 df = load_sentiment_results(subreddits)
 
 #keep this?
-as_percent = st.sidebar.checkbox("Show as percentage", value=False)
+# as_percent = st.sidebar.checkbox("Show as percentage", value=False)
 
 counts = (
     df.groupby(["keyword", "sentiment_label"])
@@ -50,18 +50,19 @@ fig = px.bar(
     x="keyword",
     y="posts",
     color="sentiment_label",
-    barmode="stack" if as_percent else "group",
-    barnorm="percent" if as_percent else None,
+    barmode="stack",
+    # barnorm="percent" if as_percent else None,
     category_orders={"sentiment_label": ["negative", "neutral", "positive"]},
     color_discrete_map={
         "negative": "#e74c3c",
         "neutral": "#95a5a6",
         "positive": "#2ecc71",
     },
-    labels={"posts": "% of posts" if as_percent else "Number of posts",
+    labels={"posts": "% of posts" ,
             "keyword": "Keyword",
             "sentiment_label": "Sentiment"},
-    title=f"Sentiment by keyword in r/{subreddits}",
+    title=f"Sentiment by keyword in {subreddits}",
 )
+fig.update_layout(barnorm="percent")
 
 st.plotly_chart(fig, use_container_width=True)
