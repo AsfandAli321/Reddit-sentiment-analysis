@@ -35,7 +35,7 @@ def initialize_database():
                 sentiment_label TEXT NOT NULL,
                 confidence REAL NOT NULL,
                 model_name TEXT NOT NULL,
-                analyzed_at TEXT NOT NULL
+                analyzed_at TEXT NOT NULL,
                 PRIMARY KEY (post_id, keyword)
             )
         """)
@@ -97,3 +97,13 @@ def load_posts(subreddits):
             params=list(subreddits)
         )
 
+
+
+
+def load_sentiment_results(subreddit):
+    with closing(get_connection()) as conn:
+        return pd.read_sql_query(
+            "SELECT * FROM sentiment_results WHERE subreddit = ?",
+            conn,
+            params=[subreddit],
+        )

@@ -18,8 +18,8 @@ def main():
 
     if not posts.empty:
         analyzer = SentimentAnalyzer()
-        unique_posts = posts.sort_values("fetched_at", ascending=False).drop_duplicates("post_id")
-        results = analyzer.analyze(unique_posts)
+        # unique_posts = posts.sort_values("fetched_at", ascending=False).drop_duplicates("post_id")
+        results = analyzer.analyze(posts)
         # Display the first 10 predictions.
         for result in results[:50]:
             print(
@@ -28,6 +28,7 @@ def main():
                 f"{result['title']} | "
                 f"{result['keyword']}" 
             )
+        print(f"number of posts successfully analyzed: {len(results)}")
         save_sentiment_results(results)
     # 3. Save the collected posts to SQLite.
     # save_posts(posts)
