@@ -28,7 +28,7 @@ st.set_page_config(layout="wide")
 custom_write_stream(stream=get_stream())
 
 
-st.title("Sentiment in Pakistani subreddits")
+st.title("Sentiment across Pakistani subreddits")
 
 subreddits = ['r/developersPak', 'r/PakistaniDevs']
 
@@ -43,6 +43,10 @@ counts = (
     df.groupby(["keyword", "sentiment_label"])
       .size()
       .reset_index(name="posts")
+)
+
+counts["percent"] = (
+    counts["posts"] / counts.groupby("keyword")["posts"].transform("sum") * 100
 )
 print(counts)
 
@@ -65,5 +69,12 @@ fig = px.bar(
     title=f"Sentiment by keyword in {subreddits}",
 )
 fig.update_layout(barnorm="percent")
+
+fig.update_traces(
+    texttemplate="%{y:.0f}%",
+    textposition="inside",
+    hovertemplate="%{x}<br>%{y:.1f}% (%{customdata[0]} posts)<extra>%{fullData.name}</extra>",
+)
+fig.update_yaxes(range=[0, 100], ticksuffix="%")
 
 st.plotly_chart(fig, width="stretch")
