@@ -38,6 +38,21 @@ def initialize_database():
                 analyzed_at TEXT NOT NULL,
                 PRIMARY KEY (post_id, keyword)
             )
+            """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS fetchlayer_posts (
+                post_id TEXT NOT NULL,
+                keyword TEXT NOT NULL,
+                subreddit TEXT NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT,
+                url TEXT NOT NULL,
+                published_at TEXT,
+                fetched_at TEXT NOT NULL,
+                PRIMARY KEY (post_id, keyword)
+            )
+
         """)
 
 
@@ -107,3 +122,22 @@ def load_sentiment_results(subreddits):
             conn,
             params=subreddits,
         )
+
+
+
+
+def save_fetchlayer_posts(posts):
+    if not posts:
+        return
+    with closing(get_connection()) as conn, conn:
+        conn.executemany("""
+            INSERT INTO fetchlayer_posts (
+                post_id, keyword, subreddit, title, body,
+                url, published_at, fetched_at
+            )
+            VALUES (
+                :items[]['id'], :query, :subredditFilter, :items[]['title'], :body,
+                :url, :published_at, :fetched_at
+            )
+            ON CONFLICT(post_id, keyword) DO NOTHING
+        """, posts)

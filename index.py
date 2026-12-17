@@ -56,6 +56,7 @@ fig = px.bar(
     y="posts",
     color="sentiment_label",
     barmode="stack",
+    custom_data=["posts", "percent"],
     # barnorm="percent" if as_percent else None,
     category_orders={"sentiment_label": ["negative", "neutral", "positive"]},
     color_discrete_map={
@@ -68,13 +69,13 @@ fig = px.bar(
             "sentiment_label": "Sentiment"},
     title=f"Sentiment by keyword in {subreddits}",
 )
-fig.update_layout(barnorm="percent")
+# fig.update_layout(barnorm="percent")
 
 fig.update_traces(
-    texttemplate="%{y:.0f}%",
+    texttemplate="%{customdata[1]:.0f}%",   # on the bar: rounded percentage
     textposition="inside",
-    hovertemplate="%{x}<br>%{y:.1f}% (%{customdata[0]} posts)<extra>%{fullData.name}</extra>",
+    hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
-fig.update_yaxes(range=[0, 100], ticksuffix="%")
+fig.update_yaxes(range=[0, counts.max()])
 
 st.plotly_chart(fig, width="stretch")
