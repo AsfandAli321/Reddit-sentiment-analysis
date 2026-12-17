@@ -43,14 +43,13 @@ def initialize_database():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS fetchlayer_posts (
                 post_id TEXT NOT NULL,
-                keyword TEXT NOT NULL,
                 subreddit TEXT NOT NULL,
                 title TEXT NOT NULL,
                 body TEXT,
                 url TEXT NOT NULL,
                 published_at TEXT,
                 fetched_at TEXT NOT NULL,
-                PRIMARY KEY (post_id, keyword)
+                PRIMARY KEY (post_id)
             )
 
         """)
@@ -132,12 +131,12 @@ def save_fetchlayer_posts(posts):
     with closing(get_connection()) as conn, conn:
         conn.executemany("""
             INSERT INTO fetchlayer_posts (
-                post_id, keyword, subreddit, title, body,
+                post_id,  subreddit, title, body,
                 url, published_at, fetched_at
             )
             VALUES (
-                :items[]['id'], :query, :subredditFilter, :items[]['title'], :body,
+                :post_id, :subreddit, :title, :body,
                 :url, :published_at, :fetched_at
             )
-            ON CONFLICT(post_id, keyword) DO NOTHING
+            ON CONFLICT(post_id) DO NOTHING
         """, posts)
