@@ -120,7 +120,7 @@ fig2 = px.bar(
         "subreddit": "Subreddit",
         "sentiment_label": "Sentiment",
     },
-    title="Sentiment across all posts by subreddit",
+    title="Comparison with other global subreddits",
 )
 # fig.update_layout(barnorm="percent")
 
@@ -129,7 +129,54 @@ fig2.update_traces(
     textposition="inside",
     hovertemplate="r/%{x}<br>%{customdata[0]} posts (%{customdata[1]:.1f}%)<extra>%{fullData.name}</extra>", # hover: count
 )
-fig2.update_xaxes(range=[0, 100], ticksuffix="%")   # was update_yaxes
+fig2.update_xaxes(range=[0, 100], ticksuffix="%")   #
 fig2.update_yaxes(autorange="reversed")    
 
 st.plotly_chart(fig2, width="stretch")  
+
+
+
+#figure 3
+keyword_df = load_sentiment_results(subreddits)
+keyword_df_counts = (
+keyword_df.groupby(["keyword","sentiment_label"])
+      .size()
+      .reset_index(name="posts")
+)
+keyword_df_counts["percent"] = (
+    keyword_df_counts["posts"] / keyword_df_counts.groupby("keyword")["posts"].transform("sum") * 100
+)
+
+fig3 = px.bar(
+    keyword_df_counts,
+    x="keyword",
+    y="posts",
+    color="sentiment_label",
+    barmode="stack",
+    custom_data=["posts", "percent"],
+    # barnorm="percent" if as_percent else None,
+    category_orders={"sentiment_label": ["negative", "neutral", "positive"]},
+    color_discrete_map={
+        "negative": "#e74c3c",
+        "neutral": "#95a5a6",
+        "positive": "#2ecc71",
+    },
+    labels={"posts": "number of posts" ,
+            "keyword": "Keyword",
+            "sentiment_label": "Sentiment"},
+    title=f"Sentiment in Pakistani subreddits like {subreddits}",
+)
+# fig.update_layout(barnorm="percent")
+
+fig3.update_traces(
+    texttemplate="%{customdata[1]:.0f}%",   # on the bar: rounded percentage
+    textposition="inside",
+    hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
+)
+fig3.update_yaxes(range=[0, counts.max()])
+fig3.update_layout(height=720)
+# st.plotly_chart(fig, width="stretch")
+
+_, center_col, _ = st.columns([1, 2, 1])
+with center_col:
+    st.plotly_chart(fig3, width="stretch")  #
