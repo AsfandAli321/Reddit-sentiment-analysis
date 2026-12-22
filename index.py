@@ -33,7 +33,7 @@ subreddits = ['r/developersPak', 'r/PakistaniDevs']
 # as_percent = st.sidebar.checkbox("Show as percentage", value=False)
 
 df = load_sentiment_results(subreddits)
-
+df = df.drop_duplicates(subset=["post_id"])
 counts = (
     df.groupby(["sentiment_label"])
       .size()
@@ -80,6 +80,14 @@ with center_col:
 
 #figure 2
 comparison_df = load_sentiment_results()
+comparison_df = comparison_df.drop_duplicates(subset=["post_id"])
+
+print(comparison_df)
+# comparison_df['subreddit'] = comparison_df['subreddit'].replace({'r/PakistaniDevs' : 'Pakistani subreddits' })
+comparison_df.loc[comparison_df['subreddit'].isin(['r/developersPak', 'r/PakistaniDevs']), 'subreddit'] = 'Pakistani subreddits'
+
+print(comparison_df)
+
 
 comparison_df_counts = (
     comparison_df.groupby(["subreddit","sentiment_label"])
@@ -87,16 +95,16 @@ comparison_df_counts = (
       .reset_index(name="posts")
 )
 comparison_df_counts["percent"] = (
-    comparison_df_counts["posts"] / comparison_df_counts["posts"].sum() * 100
+    comparison_df_counts["posts"] / comparison_df_counts.groupby("subreddit")["posts"].transform("sum") * 100
 )
 print(comparison_df_counts)
 
 fig2 = px.bar(
     comparison_df_counts,
-    x="subreddit",
-    y="posts",
+    x="percent",
+    y="subreddit",
     color="sentiment_label",
-    barmode="group",
+    barmode="stack",
     orientation='h',
     text_auto=",.0f",
     custom_data=["posts", "percent"],
@@ -107,18 +115,21 @@ fig2 = px.bar(
         "neutral": "#95a5a6",
         "positive": "#2ecc71",
     },
-    labels={"posts": "% of posts" ,
-            "keyword": "Keyword",
-            "sentiment_label": "Sentiment"},
-    title=f"Sentiment in Pakistani subreddits like {subreddits}",
+    labels={
+        "percent": "% of posts",
+        "subreddit": "Subreddit",
+        "sentiment_label": "Sentiment",
+    },
+    title="Sentiment across all posts by subreddit",
 )
 # fig.update_layout(barnorm="percent")
 
 fig2.update_traces(
     texttemplate="%{customdata[1]:.0f}%",   # on the bar: rounded percentage
     textposition="inside",
-    hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
+    hovertemplate="r/%{x}<br>%{customdata[0]} posts (%{customdata[1]:.1f}%)<extra>%{fullData.name}</extra>", # hover: count
 )
-fig2.update_yaxes(range=[0, comparison_df_counts.max()])
+fig2.update_xaxes(range=[0, 100], ticksuffix="%")   # was update_yaxes
+fig2.update_yaxes(autorange="reversed")    
 
-st.plotly_chart(fig2, width="content")  
+st.plotly_chart(fig2, width="stretch")  
