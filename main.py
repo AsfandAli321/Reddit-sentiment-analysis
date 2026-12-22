@@ -7,7 +7,7 @@ def main():
     # posts = fetch_posts()
 
     # Load posts already collected and saved in SQLite.
-    subreddits = ['r/developersPak','r/PakistaniDevs']
+    subreddits = ['r/cscareers','r/ExperiencedDevs']
     posts = load_posts(subreddits)
     if posts.empty:
         print("No posts found. Run fetch_posts.py first.")

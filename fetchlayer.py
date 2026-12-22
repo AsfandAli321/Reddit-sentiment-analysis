@@ -11,8 +11,7 @@ def main():
         "https://api.fetchlayer.dev/reddit/community-posts",
         json={
         "subreddit" : "developersPak",
-        "sort": "new",
-        "createdAfter": "2026-10-30",
+        "sort": "top",
         "limit": 200,
         "include" : ["body"]
     },

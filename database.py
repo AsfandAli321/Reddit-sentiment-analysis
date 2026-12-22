@@ -114,6 +114,10 @@ def load_posts(subreddits):
 
 
 def load_sentiment_results(subreddits):
+    if not subreddits:
+        with closing(get_connection()) as conn:
+            return pd.read_sql_query("SELECT * FROM sentiment_results WHERE 0", conn)
+        
     placeholders = ", ".join("?" for _ in subreddits)
     with closing(get_connection()) as conn:
         return pd.read_sql_query(
@@ -140,3 +144,25 @@ def save_fetchlayer_posts(posts):
             )
             ON CONFLICT(post_id) DO NOTHING
         """, posts)
+
+
+def load_fetchlayer_posts(subreddits):
+    if not subreddits:
+        with closing(get_connection()) as conn:
+            return pd.read_sql_query("SELECT * FROM posts WHERE 0", conn)
+
+    placeholders = ", ".join("?" for _ in subreddits)
+
+    query = f"""
+        SELECT *
+        FROM fetchlayer_posts
+        WHERE subreddit IN ({placeholders})
+        ORDER BY published_at DESC
+    """
+
+    with closing(get_connection()) as conn:
+        return pd.read_sql_query(
+            query,
+            conn,
+            params=list(subreddits)
+        )

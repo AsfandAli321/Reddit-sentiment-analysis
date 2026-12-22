@@ -28,31 +28,63 @@ st.set_page_config(layout="wide")
 custom_write_stream(stream=get_stream())
 
 
-st.title("Sentiment across Pakistani subreddits")
-
 subreddits = ['r/developersPak', 'r/PakistaniDevs']
 
 # as_percent = st.sidebar.checkbox("Show as percentage", value=False)
 
 df = load_sentiment_results(subreddits)
 
-#keep this?
-# as_percent = st.sidebar.checkbox("Show as percentage", value=False)
-
 counts = (
-    df.groupby(["keyword", "sentiment_label"])
+    df.groupby(["sentiment_label"])
       .size()
       .reset_index(name="posts")
 )
-
 counts["percent"] = (
-    counts["posts"] / counts.groupby("keyword")["posts"].transform("sum") * 100
+    counts["posts"] / counts["posts"].sum() * 100
 )
 print(counts)
 
 fig = px.bar(
     counts,
-    x="keyword",
+    x="sentiment_label",
+    y="posts",
+    color="sentiment_label",
+    barmode="stack",
+    custom_data=["posts", "percent"],
+    # barnorm="percent" if as_percent else None,
+    category_orders={"sentiment_label": ["negative", "neutral", "positive"]},
+    color_discrete_map={
+        "negative": "#e74c3c",
+        "neutral": "#95a5a6",
+        "positive": "#2ecc71",
+    },
+    labels={"posts": "number of posts" ,
+            "keyword": "Keyword",
+            "sentiment_label": "Sentiment"},
+    title=f"Sentiment in Pakistani subreddits like {subreddits}",
+)
+# fig.update_layout(barnorm="percent")
+
+fig.update_traces(
+    texttemplate="%{customdata[1]:.0f}%",   # on the bar: rounded percentage
+    textposition="inside",
+    hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
+)
+fig.update_yaxes(range=[0, counts.max()])
+fig.update_layout(height=720)
+# st.plotly_chart(fig, width="stretch")
+
+_, center_col, _ = st.columns([1, 2, 1])
+with center_col:
+    st.plotly_chart(fig, width="stretch")  #
+
+#figure 2
+# comparison_df = load_sentiment_results()
+
+
+fig2 = px.bar(
+    counts,
+    x="sentiment_label",
     y="posts",
     color="sentiment_label",
     barmode="stack",
@@ -67,15 +99,16 @@ fig = px.bar(
     labels={"posts": "% of posts" ,
             "keyword": "Keyword",
             "sentiment_label": "Sentiment"},
-    title=f"Sentiment by keyword in {subreddits}",
+    title=f"Sentiment in Pakistani subreddits like {subreddits}",
 )
 # fig.update_layout(barnorm="percent")
 
-fig.update_traces(
+fig2.update_traces(
     texttemplate="%{customdata[1]:.0f}%",   # on the bar: rounded percentage
     textposition="inside",
     hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
-fig.update_yaxes(range=[0, counts.max()])
+fig2.update_yaxes(range=[0, counts.max()])
+fig2.update_layout(height=720)
 
-st.plotly_chart(fig, width="stretch")
+st.plotly_chart(fig2, width="content")  
