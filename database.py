@@ -82,7 +82,7 @@ def save_sentiment_results(posts):
                 confidence, model_name, analyzed_at
             )
             VALUES (
-                :post_id, :keyword, :subreddit, :sentiment_label,
+                :post_id, 'na', :subreddit, :sentiment_label,
                 :confidence, :model_name, :analyzed_at
             )
         """, posts)
@@ -113,7 +113,10 @@ def load_posts(subreddits):
 
 
 
-def load_sentiment_results(subreddits):
+def load_sentiment_results(subreddits=None):
+    if subreddits is None:
+        with closing(get_connection()) as conn:
+            return pd.read_sql_query("SELECT * FROM sentiment_results", conn)
     if not subreddits:
         with closing(get_connection()) as conn:
             return pd.read_sql_query("SELECT * FROM sentiment_results WHERE 0", conn)

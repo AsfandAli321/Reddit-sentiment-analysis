@@ -8,7 +8,8 @@ def main():
 
     # Load posts already collected and saved in SQLite.
     subreddits = ['r/cscareers','r/ExperiencedDevs']
-    posts = load_posts(subreddits)
+    # posts = load_posts(subreddits)
+    posts = load_fetchlayer_posts(subreddits)
     if posts.empty:
         print("No posts found. Run fetch_posts.py first.")
         return
@@ -26,7 +27,7 @@ def main():
                 f"{result['sentiment_label']} "
                 f"({result['confidence']}) | "
                 f"{result['title']} | "
-                f"{result['keyword']}" 
+                # f"{result['keyword']}" 
             )
         print(f"number of posts successfully analyzed: {len(results)}")
         save_sentiment_results(results)
@@ -35,48 +36,6 @@ def main():
 
     # print("Posts saved to the database.")
 
-# def fetch_posts():
-#     posts = []
-
-#     headers = {
-#         'User-Agent': 'python:jobmarketanalyzer:v1.0 (by /u/Extra_solar)'
-#     }
-
-#     url = "https://www.reddit.com/r/developersPak/search.rss?q=job&restrict_sr=on&t=month&limit=200"
-
-#     response = requests.get(url, headers=headers)
-
-#     if response.status_code == 200:
-#         feed = feedparser.parse(response.content)
-#         # pprint(response)
-#         print(f" fetched {len(feed.entries)} posts live")
-#         for post in feed.entries:
-#             print("Title:", post.title)
-            
-#             # 1. Pass the messy HTML summary to BeautifulSoup
-#             soup = BeautifulSoup(post.summary, "html.parser")
-#             clean_text = soup.get_text(separator=" ", strip=True)
-
-#             # 2. Use regex to strip the Reddit metadata at the end
-#             # \S+ matches any username (one or more non-whitespace characters)
-#             clean_text = re.sub(r"submitted by /u/\S+ \[link\] \[comments\]", "", clean_text).strip()
-            
-#             post_db = {
-#                 "post_id": post.id,
-#                 "keyword": "job", 
-#                 "subreddit": post.tags[0].label,
-#                 "title": post.title,
-#                 "body": clean_text,
-#                 "url": post.link,
-#                 "published_at": post.published,
-#                 "fetched_at": datetime.datetime.now().isoformat()
-#             }
-
-#             posts.append(post_db)
-#         return posts
-
-#     else:
-#         print(f"Failed with status code: {response.status_code}")
 
 
 

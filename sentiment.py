@@ -41,7 +41,7 @@ class SentimentAnalyzer:
         for post, prediction in zip(posts_dict, predictions):
             results.append({
                 "post_id": post["post_id"],
-                "keyword": post["keyword"],
+                # "keyword": post["keyword"],
                 "subreddit": post["subreddit"],
                 "title": post["title"],
                 "sentiment_label": prediction["label"],

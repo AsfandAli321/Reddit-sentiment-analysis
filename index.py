@@ -79,15 +79,26 @@ with center_col:
     st.plotly_chart(fig, width="stretch")  #
 
 #figure 2
-# comparison_df = load_sentiment_results()
+comparison_df = load_sentiment_results()
 
+comparison_df_counts = (
+    comparison_df.groupby(["subreddit","sentiment_label"])
+      .size()
+      .reset_index(name="posts")
+)
+comparison_df_counts["percent"] = (
+    comparison_df_counts["posts"] / comparison_df_counts["posts"].sum() * 100
+)
+print(comparison_df_counts)
 
 fig2 = px.bar(
-    counts,
-    x="sentiment_label",
+    comparison_df_counts,
+    x="subreddit",
     y="posts",
     color="sentiment_label",
-    barmode="stack",
+    barmode="group",
+    orientation='h',
+    text_auto=",.0f",
     custom_data=["posts", "percent"],
     # barnorm="percent" if as_percent else None,
     category_orders={"sentiment_label": ["negative", "neutral", "positive"]},
@@ -108,7 +119,6 @@ fig2.update_traces(
     textposition="inside",
     hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
-fig2.update_yaxes(range=[0, counts.max()])
-fig2.update_layout(height=720)
+fig2.update_yaxes(range=[0, comparison_df_counts.max()])
 
 st.plotly_chart(fig2, width="content")  
