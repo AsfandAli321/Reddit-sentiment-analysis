@@ -126,7 +126,7 @@ def load_sentiment_results(subreddits=None):
         return pd.read_sql_query(
             f"SELECT * FROM sentiment_results WHERE subreddit IN ({placeholders})",
             conn,
-            params=subreddits,
+            params=list(subreddits),
         )
 
 
