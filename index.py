@@ -61,7 +61,7 @@ fig = px.bar(
     labels={"posts": "number of posts" ,
             "keyword": "Keyword",
             "sentiment_label": "Sentiment"},
-    title=f"Sentiment in Pakistani subreddits like {subreddits}",
+    title=f'''Sentiment in Pakistani subreddits like <br> {", ".join(subreddit  for subreddit in subreddits)}''',
 )
 # fig.update_layout(barnorm="percent")
 
@@ -71,7 +71,12 @@ fig.update_traces(
     hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
 fig.update_yaxes(range=[0, counts.max()])
-fig.update_layout(height=720)
+fig.update_layout(  height=720,
+                    title_xanchor="center",
+                    title_font=dict(size=30),
+                    title_x=0.5,
+                    title_y=0.95,
+                    margin=dict(t=100) )
 # st.plotly_chart(fig, width="stretch")
 
 _, center_col, _ = st.columns([1, 2, 1])
@@ -131,7 +136,9 @@ fig2.update_traces(
 )
 fig2.update_xaxes(range=[0, 100], ticksuffix="%")   #
 fig2.update_yaxes(autorange="reversed")    
-
+fig2.update_layout(title_x=0.5,
+                   title_xanchor="center",
+                   title_font=dict(size=30))
 st.plotly_chart(fig2, width="stretch")  
 
 
@@ -173,9 +180,12 @@ fig3.update_traces(
     textposition="inside",
     hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
-fig3.update_yaxes(range=[0, keyword_df_counts.max()])
-fig3.update_layout(height=720, barnorm="percent")
-
+fig3.update_layout(height=720,
+                   barnorm="percent",
+                   title_x=0.5,
+                   title_xanchor="center",
+                   title_font=dict(size=30))
+fig3.update_xaxes(range=[0, keyword_df_counts.max()])
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
     st.plotly_chart(fig3, width="stretch")  #
