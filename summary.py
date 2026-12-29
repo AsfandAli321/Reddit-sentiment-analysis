@@ -9,6 +9,13 @@ summarizer = pipeline(
     dtype=torch.float16,
     device="mps"
 )
+def summarize(posts,posts_limit,longer_summary=False):
+    posts = posts.drop_duplicates(subset=["post_id"])
+    texts = posts["body"].dropna().astype(str).str.strip()
+    texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
+    df = texts.sample(min(posts_limit, len(texts)), random_state=42).tolist()
+    result = summarize_posts(df,longer_summary)
+    return result
 
 def generate_comparison_summary(summaries,labels):
     content = "\n\n".join( f"{label} : {summary}" for label,summary in zip(labels, summaries) )
@@ -161,12 +168,15 @@ def summarize_posts(posts,longer_summary=False):
 # texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
 # df = texts.sample(min(500, len(texts)), random_state=42).tolist()
 # result = summarize_posts(df)
+posts = load_posts(['r/developersPak', 'r/PakistaniDevs'])
+pk_summary_short = summarize(posts,500)
+pk_summary_long = summarize(posts,500,longer_summary=True)
 
-def summarize(posts,posts_limit):
-    posts = posts.drop_duplicates(subset=["post_id"])
-    texts = posts["body"].dropna().astype(str).str.strip()
-    texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
-    df = texts.sample(min(posts_limit, len(texts)), random_state=42).tolist()
-    result = summarize_posts(df)
-    return result
-print(result)
+posts = load_fetchlayer_posts(['r/cscareers', 'r/ExperiencedDevs'])
+global_summary_long = summarize(posts,400,longer_summary=True)
+
+comparison_summaries = [pk_summary_long,global_summary_long]
+comparison_summaries_labels = ['Pakistani Developers', 'Global Developers']
+pk_global_comparison_summary = generate_comparison_summary(comparison_subreddits,)
+
+print(summary)
