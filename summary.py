@@ -36,7 +36,8 @@ def generate_comparison_summary(summaries,labels):
     text = output[0]["generated_text"][-1]["content"]
     return " ".join(text.split())
 
-def generate_summary(posts, final=False, para_length='250-300'):
+def generate_summary(posts, final=False, longer_summary=False):
+    para_length = '500' if longer_summary else '250-300'
     # Format individual posts
     label = "SUMMARY" if final else "POST"
     content = "\n\n".join(f"{label} {i+1}:\n{p}" for i, p in enumerate(posts))
@@ -73,7 +74,7 @@ def generate_summary(posts, final=False, para_length='250-300'):
 
     output = summarizer(
         messages,
-        max_new_tokens=500 if final else 350,
+        max_new_tokens=500,
         do_sample=False
     )
 
@@ -128,7 +129,7 @@ def create_batches(posts, max_tokens=2500):
     return batches
 
 
-def summarize_posts(posts):
+def summarize_posts(posts,longer_summary=False):
     batches = create_batches(posts)
 
     # Stage 1: Summarize each batch
@@ -148,15 +149,24 @@ def summarize_posts(posts):
 
     return generate_summary(
         batch_summaries,
-        final=True
+        final=True,
+        longer_summary= longer_summary
     )
 
 #first graph summary
-subreddits = ['r/developersPak', 'r/PakistaniDevs']
-posts = load_posts(subreddits)
-posts = posts.drop_duplicates(subset=["post_id"])
-texts = posts["body"].dropna().astype(str).str.strip()
-texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
-df = texts.sample(min(500, len(texts)), random_state=42).tolist()
-result = summarize_posts(df)
+# subreddits = ['r/developersPak', 'r/PakistaniDevs']
+# posts = load_posts(subreddits)
+# posts = posts.drop_duplicates(subset=["post_id"])
+# texts = posts["body"].dropna().astype(str).str.strip()
+# texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
+# df = texts.sample(min(500, len(texts)), random_state=42).tolist()
+# result = summarize_posts(df)
+
+def summarize(posts,posts_limit):
+    posts = posts.drop_duplicates(subset=["post_id"])
+    texts = posts["body"].dropna().astype(str).str.strip()
+    texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
+    df = texts.sample(min(posts_limit, len(texts)), random_state=42).tolist()
+    result = summarize_posts(df)
+    return result
 print(result)
