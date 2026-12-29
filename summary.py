@@ -171,12 +171,24 @@ def summarize_posts(posts,longer_summary=False):
 posts = load_posts(['r/developersPak', 'r/PakistaniDevs'])
 pk_summary_short = summarize(posts,500)
 pk_summary_long = summarize(posts,500,longer_summary=True)
+#save_summary(pk_summary_short)
 
 posts = load_fetchlayer_posts(['r/cscareers', 'r/ExperiencedDevs'])
 global_summary_long = summarize(posts,400,longer_summary=True)
-
 comparison_summaries = [pk_summary_long,global_summary_long]
 comparison_summaries_labels = ['Pakistani Developers', 'Global Developers']
-pk_global_comparison_summary = generate_comparison_summary(comparison_subreddits,)
+pk_global_comparison_summary = generate_comparison_summary(comparison_summaries,comparison_summaries_labels)
+#save_summary(pk_global_comparison_summary)
 
-print(summary)
+
+posts = load_posts(['r/developersPak', 'r/PakistaniDevs'])
+keywords = posts["keyword"].unique()
+for keyword in keywords:
+    posts = posts[posts['keyword'] == keyword]
+    keyword_summary = summarize(posts,200)
+    summary_db = {
+                "label" : f"{keyword}_summary",
+                "type" : "short",
+                "body" : keyword_summary,
+                }
+    #save_summary(keyword_summary)
