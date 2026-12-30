@@ -54,6 +54,20 @@ def initialize_database():
 
         """)
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS summaries (
+                id INTEGER PRIMARY KEY,
+                summary_type TEXT NOT NULL,
+                keyword TEXT NOT NULL DEFAULT = '',
+                subreddits TEXT NOT NULL,
+                sample_size INTEGER,
+                model TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                body TEXT NOT NULL,
+            )
+
+        """)
+
 
 def save_posts(posts):
     if not posts:
