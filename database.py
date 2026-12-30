@@ -163,10 +163,13 @@ def save_fetchlayer_posts(posts):
         """, posts)
 
 
-def load_fetchlayer_posts(subreddits):
+def load_fetchlayer_posts(subreddits=None):
+    if subreddits is None:
+        with closing(get_connection()) as conn:
+            return pd.read_sql_query("SELECT * FROM fetchlayer_posts", conn)
     if not subreddits:
         with closing(get_connection()) as conn:
-            return pd.read_sql_query("SELECT * FROM posts WHERE 0", conn)
+            return pd.read_sql_query("SELECT * FROM fetchlayer_posts WHERE 0", conn)
 
     placeholders = ", ".join("?" for _ in subreddits)
 
@@ -183,3 +186,36 @@ def load_fetchlayer_posts(subreddits):
             conn,
             params=list(subreddits)
         )
+
+def load_fetchlayer_posts(subreddits=None):
+    if isinstance(subreddits,str):
+        raise TypeError( "subreddits must be a iterable of strings, not a single str")
+    
+    if subreddits is not None:
+        subreddits_list = list(subreddits)
+        if not subreddits_list:
+            query = """SELECT * FROM fetchlayer_posts WHERE 0"""
+            params = []
+        else:
+            placeholders = ", ".join("?" for _ in subreddits)
+            query = f"""SELECT * FROM fetchlayer_posts WHERE SUBREDDIT IN ({placeholders})"""
+            params = subreddits_list
+    else:
+        query = """SELECT * FROM fetchlayer_posts"""
+        params = []
+    with closing(get_connection()) as conn:
+        return pd.read_sql_query(query,conn,params=params)
+
+    
+def load_summary(summary_type, keyword=""):
+    conn = sqlite3.connect(db_path)
+    try:
+        row = conn.execute(
+            """SELECT body FROM summaries
+               WHERE summary_type = ? AND keyword = ?
+               ORDER BY id DESC LIMIT 1""",
+            (summary_type, keyword),
+        ).fetchone()
+    finally:
+        conn.close()
+    return row[0] if row else None
