@@ -168,29 +168,46 @@ def summarize_posts(posts,longer_summary=False):
 # texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
 # df = texts.sample(min(500, len(texts)), random_state=42).tolist()
 # result = summarize_posts(df)
-
-posts = load_posts(['r/developersPak', 'r/PakistaniDevs'])
+pk_subreddits = ['r/developersPak', 'r/PakistaniDevs']
+posts = load_posts(pk_subreddits)
 pk_summary_short = summarize(posts,500)
-pk_summary_long = summarize(posts,500,longer_summary=True)
-#summary_db{}
-#save_summary(pk_summary_short)
+summary_db = {
+                "summary_type" : "overview",
+                "keyword" : "",
+                "subreddits" : ", ".join(pk_subreddits),
+                "sample_size" : 500,
+                "model" : summarizer.model,
+                "body" : pk_summary_short
+                }
+save_summary(summary_db)
 
-posts = load_fetchlayer_posts(['r/cscareers', 'r/ExperiencedDevs'])
+pk_summary_long = summarize(posts,500,longer_summary=True)
+global_subreddits = ['r/cscareers', 'r/ExperiencedDevs']
+posts = load_fetchlayer_posts(global_subreddits)
 global_summary_long = summarize(posts,400,longer_summary=True)
 comparison_summaries = [pk_summary_long,global_summary_long]
 comparison_summaries_labels = ['Pakistani Developers', 'Global Developers']
 pk_global_comparison_summary = generate_comparison_summary(comparison_summaries,comparison_summaries_labels)
-#summary_db{}
-#save_summary(pk_global_comparison_summary)
-
+summary_db = {
+                "summary_type" : "comparison",
+                "keyword" : "",
+                "subreddits" : ", ".join(pk_subreddits + global_subreddits),
+                "sample_size" : 400,
+                "model" : summarizer.model,
+                "body" : pk_global_comparison_summary
+                }
+save_summary(summary_db)
 
 posts = load_posts(['r/developersPak', 'r/PakistaniDevs'])
 for keyword in posts["keyword"].unique():
     keyword_posts = posts[posts['keyword'] == keyword]
-    keyword_summary = summarize(keyword_posts,200)
+    keyword_summary = summarize(keyword_posts,100)
     summary_db = {
-                "label" : f"{keyword}_summary",
-                "type" : "short",
-                "body" : keyword_summary,
+                "summary_type" : "keyword",
+                "keyword" : keyword,
+                "subreddits" : ", ".join(['r/developersPak', 'r/PakistaniDevs']),
+                "sample_size" : 100,
+                "model" : summarizer.model,
+                "body" : keyword_summary
                 }
-    #save_summary(keyword_summary)
+    save_summary(summary_db)

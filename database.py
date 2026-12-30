@@ -215,22 +215,13 @@ def save_summary(summary_db):
         conn.execute(
             """
             INSERT INTO summaries (
-            summary_type, keyword, subreddits, sample_size, model, created_at, body
+            summary_type, keyword, subreddits, sample_size, model, body
             )
             VALUES (
-            :summary_type, :keyword, :subreddits, :sample_size, :model, :created_at, :body)
+            :summary_type, :keyword, :subreddits, :sample_size, :model, :body)
             """, summary_db
         )
 
-
-                #     id INTEGER PRIMARY KEY,
-                # summary_type TEXT NOT NULL,
-                # keyword TEXT NOT NULL DEFAULT = '',
-                # subreddits TEXT NOT NULL,
-                # sample_size INTEGER,
-                # model TEXT,
-                # created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                # body TEXT NOT NULL,
 def load_summary(summary_type, keyword=""):
     query = """
         SELECT body
