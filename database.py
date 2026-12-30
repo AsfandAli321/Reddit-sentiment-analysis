@@ -163,29 +163,29 @@ def save_fetchlayer_posts(posts):
         """, posts)
 
 
-def load_fetchlayer_posts(subreddits=None):
-    if subreddits is None:
-        with closing(get_connection()) as conn:
-            return pd.read_sql_query("SELECT * FROM fetchlayer_posts", conn)
-    if not subreddits:
-        with closing(get_connection()) as conn:
-            return pd.read_sql_query("SELECT * FROM fetchlayer_posts WHERE 0", conn)
+# def load_fetchlayer_posts(subreddits=None):
+#     if subreddits is None:
+#         with closing(get_connection()) as conn:
+#             return pd.read_sql_query("SELECT * FROM fetchlayer_posts", conn)
+#     if not subreddits:
+#         with closing(get_connection()) as conn:
+#             return pd.read_sql_query("SELECT * FROM fetchlayer_posts WHERE 0", conn)
 
-    placeholders = ", ".join("?" for _ in subreddits)
+#     placeholders = ", ".join("?" for _ in subreddits)
 
-    query = f"""
-        SELECT *
-        FROM fetchlayer_posts
-        WHERE subreddit IN ({placeholders})
-        ORDER BY published_at DESC
-    """
+#     query = f"""
+#         SELECT *
+#         FROM fetchlayer_posts
+#         WHERE subreddit IN ({placeholders})
+#         ORDER BY published_at DESC
+#     """
 
-    with closing(get_connection()) as conn:
-        return pd.read_sql_query(
-            query,
-            conn,
-            params=list(subreddits)
-        )
+#     with closing(get_connection()) as conn:
+#         return pd.read_sql_query(
+#             query,
+#             conn,
+#             params=list(subreddits)
+#         )
 
 def load_fetchlayer_posts(subreddits=None):
     if isinstance(subreddits,str):
@@ -206,16 +206,39 @@ def load_fetchlayer_posts(subreddits=None):
     with closing(get_connection()) as conn:
         return pd.read_sql_query(query,conn,params=params)
 
-    
+
+
+def save_summary(summary_db):
+    if not summary_db:
+        return
+    with closing(get_connection()) as conn, conn:
+        conn.execute(
+            """
+            INSERT INTO summaries (
+            summary_type, keyword, subreddits, sample_size, model, created_at, body
+            )
+            VALUES (
+            :summary_type, :keyword, :subreddits, :sample_size, :model, :created_at, :body)
+            """, summary_db
+        )
+
+
+                #     id INTEGER PRIMARY KEY,
+                # summary_type TEXT NOT NULL,
+                # keyword TEXT NOT NULL DEFAULT = '',
+                # subreddits TEXT NOT NULL,
+                # sample_size INTEGER,
+                # model TEXT,
+                # created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                # body TEXT NOT NULL,
 def load_summary(summary_type, keyword=""):
-    conn = sqlite3.connect(db_path)
-    try:
-        row = conn.execute(
-            """SELECT body FROM summaries
-               WHERE summary_type = ? AND keyword = ?
-               ORDER BY id DESC LIMIT 1""",
-            (summary_type, keyword),
-        ).fetchone()
-    finally:
-        conn.close()
-    return row[0] if row else None
+    query = """
+        SELECT body
+        FROM summaries
+        WHERE summary_Type = ? AND keyword = ?
+        ORDER BY id DESC LIMIT 1
+        """
+    params = (summary_type,keyword)
+    with closing(get_connection()) as conn:
+        row = conn.execute(query, params).fetchone()
+        return row[0] if row else None
