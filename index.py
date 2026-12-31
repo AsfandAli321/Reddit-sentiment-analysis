@@ -27,7 +27,6 @@ def get_stream():
 st.set_page_config(layout="wide")
 custom_write_stream(stream=get_stream())
 
-
 subreddits = ['r/developersPak', 'r/PakistaniDevs']
 
 # as_percent = st.sidebar.checkbox("Show as percentage", value=False)
@@ -80,10 +79,36 @@ fig.update_layout(  height=720,
 # st.plotly_chart(fig, width="stretch")
 
 overview_summary = load_summary("overview")
+
+st.markdown("""
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+.st-key-overview_fade {
+    animation: fadeIn 1s ease-in both;
+}
+
+@keyframes scrollFade {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@supports (animation-timeline: view()) {
+    [class*="st-key-scroll_"] {
+        animation: scrollFade linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 90%;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
+
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
-    st.plotly_chart(fig, width="stretch")
-    st.markdown(f"<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{overview_summary}</p>", unsafe_allow_html=True)
+    with st.container(key="overview_fade"):
+        st.plotly_chart(fig, width="stretch")
+        st.markdown(f"""<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{overview_summary}</p>""", unsafe_allow_html=True)
 
 #figure 2
 comparison_df = load_sentiment_results()
@@ -141,9 +166,11 @@ fig2.update_yaxes(autorange="reversed")
 fig2.update_layout(title_x=0.5,
                    title_xanchor="center",
                    title_font=dict(size=30))
-st.plotly_chart(fig2, width="stretch")
+
 comparison_summary = load_summary("comparison")  
-st.markdown(f"<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{comparison_summary}</p>", unsafe_allow_html=True)
+with st.container(key="scroll_comparison"):
+    st.plotly_chart(fig2, width="stretch")
+    st.markdown(f"<p style='font-size:20px;'>{comparison_summary}</p>", unsafe_allow_html=True)
 
 
 #figure 3
@@ -191,4 +218,5 @@ fig3.update_layout(height=720,
 fig3.update_xaxes(range=[0, keyword_df_counts.max()])
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
-    st.plotly_chart(fig3, width="stretch")  #
+    with st.container(key="scroll_keyword"):
+        st.plotly_chart(fig3, width="stretch")  #
