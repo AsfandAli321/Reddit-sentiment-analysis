@@ -58,12 +58,12 @@ def initialize_database():
             CREATE TABLE IF NOT EXISTS summaries (
                 id INTEGER PRIMARY KEY,
                 summary_type TEXT NOT NULL,
-                keyword TEXT NOT NULL DEFAULT = '',
+                keyword TEXT NOT NULL DEFAULT '',
                 subreddits TEXT NOT NULL,
                 sample_size INTEGER,
                 model TEXT,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                body TEXT NOT NULL,
+                body TEXT NOT NULL
             )
 
         """)

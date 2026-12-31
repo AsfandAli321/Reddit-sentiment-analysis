@@ -15,7 +15,7 @@ def summarize(posts,posts_limit,longer_summary=False):
     texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
     df = texts.sample(min(posts_limit, len(texts)), random_state=42).tolist()
     result = summarize_posts(df,longer_summary)
-    return result
+    return (len(df),result)
 
 def generate_comparison_summary(summaries,labels):
     content = "\n\n".join( f"{label} : {summary}" for label,summary in zip(labels, summaries) )
@@ -160,31 +160,26 @@ def summarize_posts(posts,longer_summary=False):
         longer_summary= longer_summary
     )
 
+initialize_database()
 #first graph summary
-# subreddits = ['r/developersPak', 'r/PakistaniDevs']
-# posts = load_posts(subreddits)
-# posts = posts.drop_duplicates(subset=["post_id"])
-# texts = posts["body"].dropna().astype(str).str.strip()
-# texts = texts[~texts.isin(["", "[removed]", "[deleted]"])]
-# df = texts.sample(min(500, len(texts)), random_state=42).tolist()
-# result = summarize_posts(df)
 pk_subreddits = ['r/developersPak', 'r/PakistaniDevs']
 posts = load_posts(pk_subreddits)
-pk_summary_short = summarize(posts,500)
+pk_summary_sample_size, pk_summary_short = summarize(posts,500)
 summary_db = {
                 "summary_type" : "overview",
                 "keyword" : "",
                 "subreddits" : ", ".join(pk_subreddits),
-                "sample_size" : 500,
-                "model" : summarizer.model,
+                "sample_size" : pk_summary_sample_size,
+                "model" : summarizer.model.name_or_path,
                 "body" : pk_summary_short
                 }
 save_summary(summary_db)
 
-pk_summary_long = summarize(posts,500,longer_summary=True)
+#second graph summary
+pk_summary_sample_size,pk_summary_long = summarize(posts,500,longer_summary=True)
 global_subreddits = ['r/cscareers', 'r/ExperiencedDevs']
 posts = load_fetchlayer_posts(global_subreddits)
-global_summary_long = summarize(posts,400,longer_summary=True)
+global_summary_sample_size,global_summary_long = summarize(posts,400,longer_summary=True)
 comparison_summaries = [pk_summary_long,global_summary_long]
 comparison_summaries_labels = ['Pakistani Developers', 'Global Developers']
 pk_global_comparison_summary = generate_comparison_summary(comparison_summaries,comparison_summaries_labels)
@@ -192,22 +187,23 @@ summary_db = {
                 "summary_type" : "comparison",
                 "keyword" : "",
                 "subreddits" : ", ".join(pk_subreddits + global_subreddits),
-                "sample_size" : 400,
-                "model" : summarizer.model,
+                "sample_size" : pk_summary_sample_size + global_summary_sample_size,
+                "model" : summarizer.model.name_or_path,
                 "body" : pk_global_comparison_summary
                 }
 save_summary(summary_db)
 
-posts = load_posts(['r/developersPak', 'r/PakistaniDevs'])
+#third graph summary
+posts = load_posts(pk_subreddits)
 for keyword in posts["keyword"].unique():
     keyword_posts = posts[posts['keyword'] == keyword]
-    keyword_summary = summarize(keyword_posts,100)
+    keyword_summary_sample_size, keyword_summary = summarize(keyword_posts,100)
     summary_db = {
                 "summary_type" : "keyword",
                 "keyword" : keyword,
-                "subreddits" : ", ".join(['r/developersPak', 'r/PakistaniDevs']),
-                "sample_size" : 100,
-                "model" : summarizer.model,
+                "subreddits" : ", ".join(pk_subreddits),
+                "sample_size" : keyword_summary_sample_size,
+                "model" : summarizer.model.name_or_path,
                 "body" : keyword_summary
                 }
     save_summary(summary_db)

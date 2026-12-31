@@ -79,9 +79,11 @@ fig.update_layout(  height=720,
                     margin=dict(t=100) )
 # st.plotly_chart(fig, width="stretch")
 
+overview_summary = load_summary("overview")
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
-    st.plotly_chart(fig, width="stretch")  #
+    st.plotly_chart(fig, width="stretch")
+    st.markdown(f"<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{overview_summary}</p>", unsafe_allow_html=True)
 
 #figure 2
 comparison_df = load_sentiment_results()
@@ -102,7 +104,7 @@ comparison_df_counts = (
 comparison_df_counts["percent"] = (
     comparison_df_counts["posts"] / comparison_df_counts.groupby("subreddit")["posts"].transform("sum") * 100
 )
-print(comparison_df_counts)
+# print(comparison_df_counts)
 
 fig2 = px.bar(
     comparison_df_counts,
@@ -139,8 +141,9 @@ fig2.update_yaxes(autorange="reversed")
 fig2.update_layout(title_x=0.5,
                    title_xanchor="center",
                    title_font=dict(size=30))
-st.plotly_chart(fig2, width="stretch")  
-
+st.plotly_chart(fig2, width="stretch")
+comparison_summary = load_summary("comparison")  
+st.markdown(f"<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{comparison_summary}</p>", unsafe_allow_html=True)
 
 
 #figure 3
