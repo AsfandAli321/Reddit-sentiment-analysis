@@ -218,5 +218,6 @@ fig3.update_layout(height=720,
 fig3.update_xaxes(range=[0, keyword_df_counts.max()])
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
+    option = st.selectbox("View filtered sentimental analysis of posts by keyword",keyword_df['keyword'].unique() )
     with st.container(key="scroll_keyword"):
         st.plotly_chart(fig3, width="stretch")  #
