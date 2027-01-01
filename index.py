@@ -175,18 +175,33 @@ with st.container(key="scroll_comparison"):
 
 #figure 3
 keyword_df = load_sentiment_results(subreddits)
+# keyword_df_counts = (
+# keyword_df.groupby(["keyword","sentiment_label"])
+#       .size()
+#       .reset_index(name="posts")
+# )
+# keyword_df_counts["percent"] = (
+#     keyword_df_counts["posts"] / keyword_df_counts.groupby("keyword")["posts"].transform("sum") * 100
+# )
+
+
+_, center_col, _ = st.columns([1, 2, 1])
+with center_col:
+    option = st.selectbox("View filtered sentimental analysis of Pakistani subreddits posts by keyword",keyword_df['keyword'].unique() )
+
+keyword_df = keyword_df[keyword_df["keyword"] == option]
 keyword_df_counts = (
-keyword_df.groupby(["keyword","sentiment_label"])
+keyword_df.groupby(["sentiment_label"])
       .size()
       .reset_index(name="posts")
 )
 keyword_df_counts["percent"] = (
-    keyword_df_counts["posts"] / keyword_df_counts.groupby("keyword")["posts"].transform("sum") * 100
+    keyword_df_counts["posts"] / keyword_df_counts.groupby("sentiment_label")["posts"].transform("sum") * 100
 )
 
 fig3 = px.bar(
     keyword_df_counts,
-    x="keyword",
+    x="sentiment_label",
     y="posts",
     color="sentiment_label",
     barmode="stack",
@@ -211,13 +226,11 @@ fig3.update_traces(
     hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
 fig3.update_layout(height=720,
-                   barnorm="percent",
                    title_x=0.5,
                    title_xanchor="center",
                    title_font=dict(size=30))
 fig3.update_xaxes(range=[0, keyword_df_counts.max()])
-_, center_col, _ = st.columns([1, 2, 1])
+
 with center_col:
-    option = st.selectbox("View filtered sentimental analysis of posts by keyword",keyword_df['keyword'].unique() )
     with st.container(key="scroll_keyword"):
         st.plotly_chart(fig3, width="stretch")  #
