@@ -175,19 +175,14 @@ with st.container(key="scroll_comparison"):
 
 #figure 3
 keyword_df = load_sentiment_results(subreddits)
-# keyword_df_counts = (
-# keyword_df.groupby(["keyword","sentiment_label"])
-#       .size()
-#       .reset_index(name="posts")
-# )
-# keyword_df_counts["percent"] = (
-#     keyword_df_counts["posts"] / keyword_df_counts.groupby("keyword")["posts"].transform("sum") * 100
-# )
-
+#sorting the df by keywords with higher number of posts so that the selectbox shows them first.
+keyword_options = (keyword_df.groupby(["keyword","sentiment_label"]).size().reset_index(name="posts"))
+keywords = keyword_options.sort_values("posts", ascending=False)
+keywords = keywords['keyword'].unique()
 
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
-    option = st.selectbox("View filtered sentimental analysis of Pakistani subreddits posts by keyword",keyword_df['keyword'].unique() )
+    option = st.selectbox("View filtered sentimental analysis of Pakistani subreddits posts by keyword",keywords )
 
 keyword_df = keyword_df[keyword_df["keyword"] == option]
 keyword_df_counts = (
@@ -196,8 +191,9 @@ keyword_df.groupby(["sentiment_label"])
       .reset_index(name="posts")
 )
 keyword_df_counts["percent"] = (
-    keyword_df_counts["posts"] / keyword_df_counts.groupby("sentiment_label")["posts"].transform("sum") * 100
+    keyword_df_counts["posts"] / keyword_df_counts["posts"].sum() * 100
 )
+print(keyword_df_counts)
 
 fig3 = px.bar(
     keyword_df_counts,
