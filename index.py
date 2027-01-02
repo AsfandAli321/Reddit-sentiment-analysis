@@ -101,6 +101,17 @@ st.markdown("""
         animation-range: entry 10% entry 90%;
     }
 }
+
+.ai-summary-label {
+    display : inline-flex;
+    align-items : center;
+    justify-content : center;
+    background-color : #e8e8e8;
+    padding : 5px 10px;
+    margin-bottom: 8px;
+    border-radius : 5px; '> \
+    <p style='margin: 0; font-size: 14px;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -108,8 +119,9 @@ _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
     with st.container(key="overview_fade"):
         st.plotly_chart(fig, width="stretch")
+        st.markdown("""<div class='ai-summary-label'>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
         st.markdown(f"""<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{overview_summary}</p>""", unsafe_allow_html=True)
-
+st.space("xxlarge")
 #figure 2
 comparison_df = load_sentiment_results()
 comparison_df = comparison_df.drop_duplicates(subset=["post_id"])
@@ -170,9 +182,10 @@ fig2.update_layout(title_x=0.5,
 comparison_summary = load_summary("comparison")  
 with st.container(key="scroll_comparison"):
     st.plotly_chart(fig2, width="stretch")
+    st.markdown("""<div class='ai-summary-label'>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
     st.markdown(f"<p style='font-size:20px;'>{comparison_summary}</p>", unsafe_allow_html=True)
 
-
+st.space("xxlarge")
 #figure 3
 keyword_df = load_sentiment_results(subreddits)
 #sorting the df by keywords with higher number of posts so that the selectbox shows them first.
@@ -180,6 +193,7 @@ keyword_options = (keyword_df.groupby(["keyword","sentiment_label"]).size().rese
 keywords = keyword_options.sort_values("posts", ascending=False)
 keywords = keywords['keyword'].unique()
 
+#displaying the selectbox on webpage
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
     option = st.selectbox("View filtered sentimental analysis of Pakistani subreddits posts by keyword",keywords )
@@ -193,7 +207,6 @@ keyword_df.groupby(["sentiment_label"])
 keyword_df_counts["percent"] = (
     keyword_df_counts["posts"] / keyword_df_counts["posts"].sum() * 100
 )
-print(keyword_df_counts)
 
 fig3 = px.bar(
     keyword_df_counts,
@@ -227,6 +240,10 @@ fig3.update_layout(height=720,
                    title_font=dict(size=30))
 fig3.update_xaxes(range=[0, keyword_df_counts.max()])
 
+keyword_summary = load_summary("keyword", option)
+
 with center_col:
     with st.container(key="scroll_keyword"):
-        st.plotly_chart(fig3, width="stretch")  #
+        st.plotly_chart(fig3, width="stretch")
+        st.markdown("""<div class='ai-summary-label'>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
+        st.markdown(f"<p style='font-size:20px;'>{keyword_summary}</p>", unsafe_allow_html=True)
