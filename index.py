@@ -60,7 +60,7 @@ fig = px.bar(
     labels={"posts": "number of posts" ,
             "keyword": "Keyword",
             "sentiment_label": "Sentiment"},
-    title=f'''Sentiment in Pakistani subreddits like <br> {", ".join(subreddit  for subreddit in subreddits)}''',
+    # title=f'''Sentiment in Pakistani subreddits like <br> {", ".join(subreddit  for subreddit in subreddits)}''',
 )
 # fig.update_layout(barnorm="percent")
 
@@ -71,11 +71,12 @@ fig.update_traces(
 )
 fig.update_yaxes(range=[0, counts.max()])
 fig.update_layout(  height=720,
-                    title_xanchor="center",
-                    title_font=dict(size=30),
-                    title_x=0.5,
-                    title_y=0.95,
-                    margin=dict(t=100) )
+                    # title_xanchor="center",
+                    # title_font=dict(size=30),
+                    # title_x=0.5,
+                    # title_y=0.95,
+                    # margin=dict(t=100)
+                    )
 # st.plotly_chart(fig, width="stretch")
 
 overview_summary = load_summary("overview")
@@ -109,8 +110,17 @@ st.markdown("""
     background-color : #e8e8e8;
     padding : 5px 10px;
     margin-bottom: 8px;
-    border-radius : 5px; '> \
-    <p style='margin: 0; font-size: 14px;
+    border-radius : 5px; 
+}
+.ai-summary-label p {
+    margin: 0;
+    font-size: 14px;
+}
+
+p.fig-headings {
+    font-size: 30px ;
+    font-weight : bold;
+    text-align : center;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -118,8 +128,11 @@ st.markdown("""
 _, center_col, _ = st.columns([1, 2, 1])
 with center_col:
     with st.container(key="overview_fade"):
+        st.markdown(f"""
+        <p class='fig-headings'>
+        Sentiment in Pakistani subreddits like <br> {", ".join(subreddit  for subreddit in subreddits)}</p>""", unsafe_allow_html=True)
         st.plotly_chart(fig, width="stretch")
-        st.markdown("""<div class='ai-summary-label'>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
+        st.markdown("""<div class='ai-summary-label'><p>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
         st.markdown(f"""<p style='font-size:20px; text-align: justify; text-align-last: justify;'>{overview_summary}</p>""", unsafe_allow_html=True)
 st.space("xxlarge")
 #figure 2
@@ -163,8 +176,7 @@ fig2 = px.bar(
         "percent": "% of posts",
         "subreddit": "Subreddit",
         "sentiment_label": "Sentiment",
-    },
-    title="Comparison with other global subreddits",
+    }
 )
 # fig.update_layout(barnorm="percent")
 
@@ -175,15 +187,13 @@ fig2.update_traces(
 )
 fig2.update_xaxes(range=[0, 100], ticksuffix="%")   #
 fig2.update_yaxes(autorange="reversed")    
-fig2.update_layout(title_x=0.5,
-                   title_xanchor="center",
-                   title_font=dict(size=30))
 
 comparison_summary = load_summary("comparison")  
 with st.container(key="scroll_comparison"):
+    st.write(""" <p class='fig-headings'>Comparison with other global subreddits</p>""", unsafe_allow_html=True)
     st.plotly_chart(fig2, width="stretch")
-    st.markdown("""<div class='ai-summary-label'>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
-    st.markdown(f"<p style='font-size:20px;'>{comparison_summary}</p>", unsafe_allow_html=True)
+    st.markdown("""<div class='ai-summary-label'><p>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
+    st.markdown(f"<p style='font-size:20px; '>{comparison_summary}</p>", unsafe_allow_html=True)
 
 st.space("xxlarge")
 #figure 3
@@ -225,7 +235,6 @@ fig3 = px.bar(
     labels={"posts": "number of posts" ,
             "keyword": "Keyword",
             "sentiment_label": "Sentiment"},
-    title=f"Sentiment by keywords",
 )
 # fig.update_layout(barnorm="percent")
 
@@ -234,16 +243,14 @@ fig3.update_traces(
     textposition="inside",
     hovertemplate="%{x}<br>%{customdata[0]} posts<extra>%{fullData.name}</extra>",  # hover: count
 )
-fig3.update_layout(height=720,
-                   title_x=0.5,
-                   title_xanchor="center",
-                   title_font=dict(size=30))
+fig3.update_layout(height=720)
 fig3.update_xaxes(range=[0, keyword_df_counts.max()])
 
 keyword_summary = load_summary("keyword", option)
 
 with center_col:
     with st.container(key="scroll_keyword"):
+        st.write(""" <p class='fig-headings'>Sentiment by Keywords</p>""", unsafe_allow_html=True)
         st.plotly_chart(fig3, width="stretch")
-        st.markdown("""<div class='ai-summary-label'>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
-        st.markdown(f"<p style='font-size:20px;'>{keyword_summary}</p>", unsafe_allow_html=True)
+        st.markdown("""<div class='ai-summary-label'><p>AI Generated Summary</p> </div>""",unsafe_allow_html=True)
+        st.markdown(f"<p style='font-size:20px; text-align: justify;'>{keyword_summary}</p>", unsafe_allow_html=True)
